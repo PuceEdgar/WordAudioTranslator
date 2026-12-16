@@ -1,4 +1,5 @@
 using Azure.Monitor.OpenTelemetry.Exporter;
+using Azure.Storage.Blobs;
 using Azure.Storage.Queues;
 using DotNetEnv;
 using Microsoft.Azure.Cosmos;
@@ -45,7 +46,7 @@ builder.Services.AddOptions<ExternalApiOptions>()
 		opts.GeminiApiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? string.Empty;
 		opts.GeminiModel = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 		opts.ElevenLabsApiKey = Environment.GetEnvironmentVariable("ELEVENLABS_API_KEY") ?? string.Empty;
-		opts.ElevenLabsVoiceId = Environment.GetEnvironmentVariable("ELEVENLABS_VOICE_ID") ?? "21m00Tcm4TlvDq8ikWAM";
+		opts.ElevenLabsVoiceId = Environment.GetEnvironmentVariable("ELEVENLABS_VOICE_ID") ?? "cgSgspJ2msm6clMCkdW9";
 	})
 	.ValidateDataAnnotations()
 	.ValidateOnStart();
@@ -79,5 +80,14 @@ builder.Services.AddScoped<ICurrentUserService, StubCurrentUserService>();
 
 builder.Services.AddHttpClient<GeminiTranslationClient>().AddStandardResilienceHandler();
 builder.Services.AddHttpClient<ElevenLabsAudioClient>().AddStandardResilienceHandler();
+
+
+builder.Services.AddSingleton(sp =>
+{
+	var storageOptions = sp.GetRequiredService<IOptions<StorageOptions>>().Value;
+	return new BlobServiceClient(storageOptions.ConnectionString);
+});
+
+builder.Services.AddSingleton<AudioBlobStorage>();
 
 builder.Build().Run();
