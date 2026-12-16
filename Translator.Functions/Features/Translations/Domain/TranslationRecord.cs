@@ -6,6 +6,7 @@
 		public string UserId { get; init; } = string.Empty;
 		public string SourceWord { get; init; } = string.Empty;
 		public string TargetLanguage { get; init; } = string.Empty;
+		public string TargetLanguageCode { get; set; } = string.Empty;
 		public string? TranslatedWord { get; set; }
 		public string? BlobPath { get; set; }
 		public string Status { get; set; } = TranslationStatus.Pending;
@@ -20,4 +21,5 @@
 		public const string Completed = "Completed";
 		public const string Failed = "Failed";
 	}
+
 }

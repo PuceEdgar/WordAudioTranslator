@@ -9,6 +9,7 @@ using Translator.Functions.Common.Options;
 
 namespace Translator.Functions.Common.ExternalApis
 {
+	public sealed record TranslationResult(string TranslatedWord, string LanguageCode);
 	public sealed class GeminiTranslationClient
 	{
 		HttpClient _httpClient;
@@ -20,7 +21,7 @@ namespace Translator.Functions.Common.ExternalApis
 			_externalApiOptions = externalApiOptions;
 		}
 
-		public async Task<string> TranslateWordAsync(string sourceWord, string targetLanguage, CancellationToken ct = default)
+		public async Task<TranslationResult> TranslateWordAsync(string sourceWord, string targetLanguage, CancellationToken ct = default)
 		{
 			var cfg = _externalApiOptions.Value;
 			var url = $"https://generativelanguage.googleapis.com/v1beta/models/{cfg.GeminiModel}:generateContent";
@@ -33,7 +34,7 @@ namespace Translator.Functions.Common.ExternalApis
 					{
 						new 
 						{
-							text = "You are a precise dictionary translator. Translate the user's word into the requested target language. Return ONLY the translated word or short equivalent phrase—no quotes, no explanations, no pronunciation guides, and no extra punctuation."
+							text = "You are a precise dictionary translator. Translate the user's word into the requested target language and provide the lowercase 2-letter ISO 639-1 language code for that target language (e.g., 'lv' for Latvian, 'en' for English, 'ko' for Korean). Return only the translated word or short equivalent phrase with no quotes, explanations, or extra punctuation."
 						}
 					}
 				},
@@ -49,7 +50,18 @@ namespace Translator.Functions.Common.ExternalApis
 				},
 				generationConfig = new
 				{
-					temperature = 0.1
+					temperature = 0.1,
+					responseMimeType = "application/json",
+					responseSchema = new
+					{
+						type = "OBJECT",
+						properties = new
+						{
+							translatedWord = new { type = "STRING" },
+							languageCode = new { type = "STRING" }
+						},
+						required = new[] { "translatedWord", "languageCode" }
+					}
 				}
 			};
 
@@ -58,23 +70,36 @@ namespace Translator.Functions.Common.ExternalApis
 			request.Content = JsonContent.Create(payload);
 
 			using var response = await _httpClient.SendAsync(request, ct);
-			response.EnsureSuccessStatusCode();
+
+			if (!response.IsSuccessStatusCode)
+			{
+				var errorBody = await response.Content.ReadAsStringAsync(ct);
+				throw new HttpRequestException(
+					$"Gemini API failed ({(int)response.StatusCode}): {errorBody}",
+					null,
+					response.StatusCode);
+			}
 
 			using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
 
-			var translated = doc.RootElement
+			var jsonText = doc.RootElement
 				.GetProperty("candidates")[0]
 				.GetProperty("content")
 				.GetProperty("parts")[0]
 				.GetProperty("text")
 				.GetString();
 
-			if (string.IsNullOrWhiteSpace(translated))
+			if (string.IsNullOrWhiteSpace(jsonText))
 			{
-				throw new InvalidOperationException("Gemini returned an empty translation");
+				throw new InvalidOperationException("Gemini returned an empty response.");
 			}
 
-			return translated.Trim();
+			var result = JsonSerializer.Deserialize<TranslationResult>(jsonText, JsonDefaults.Options)
+				?? throw new InvalidOperationException("Failed to deserialize Gemini translation JSON.");
+
+			return new TranslationResult(
+			result.TranslatedWord.Trim(),
+			result.LanguageCode.Trim().ToLowerInvariant());
 		}
 	}
 }

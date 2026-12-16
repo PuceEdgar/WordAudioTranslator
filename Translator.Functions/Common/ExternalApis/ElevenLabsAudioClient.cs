@@ -19,7 +19,7 @@ namespace Translator.Functions.Common.ExternalApis
 		}
 
 		//TODO: Later pass target language code to ElevenLabs API for TTS for better results..
-		public async Task<MemoryStream> SynthesizeSpeechAsync(string text, string? languageCode = null, CancellationToken ct = default)
+		public async Task<MemoryStream> SynthesizeSpeechAsync(string text, string languageCode, CancellationToken ct = default)
 		{
 			var cfg = _externalApiOptions.Value;
 			var url = $"https://api.elevenlabs.io/v1/text-to-speech/{cfg.ElevenLabsVoiceId}?output_format=mp3_44100_64";
@@ -37,7 +37,7 @@ namespace Translator.Functions.Common.ExternalApis
 					stability = 0.5,
 					similarity_boost = 0.75
 				},
-				//language_code = languageCode
+				language_code = languageCode
 			});
 
 			using var response = await _httpClient.SendAsync(
@@ -45,7 +45,14 @@ namespace Translator.Functions.Common.ExternalApis
 			HttpCompletionOption.ResponseHeadersRead,
 			ct);
 
-			response.EnsureSuccessStatusCode();
+			if (!response.IsSuccessStatusCode)
+			{
+				var errorBody = await response.Content.ReadAsStringAsync(ct);
+				throw new HttpRequestException(
+					$"ElevenLabs API failed ({(int)response.StatusCode}): {errorBody}",
+					null,
+					response.StatusCode);
+			}
 
 			var audioStream = new MemoryStream();
 			await response.Content.CopyToAsync(audioStream, ct);

@@ -71,7 +71,10 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton(sp =>
 {
 	var storageOptions = sp.GetRequiredService<IOptions<StorageOptions>>().Value;
-	return new QueueServiceClient(storageOptions.ConnectionString);
+	return new QueueServiceClient(storageOptions.ConnectionString, new QueueClientOptions
+	{
+		MessageEncoding = QueueMessageEncoding.Base64
+	});
 });
 
 builder.Services.AddSingleton<CosmosTranslationStore>();
