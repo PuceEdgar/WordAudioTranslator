@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Translator.Functions.Common;
 using Translator.Functions.Common.Auth;
+using Translator.Functions.Common.ExternalApis;
 using Translator.Functions.Common.Options;
 using Translator.Functions.Common.Persistance;
 
@@ -42,7 +43,7 @@ builder.Services.AddOptions<ExternalApiOptions>()
 	.Configure(opts =>
 	{
 		opts.GeminiApiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? string.Empty;
-		opts.GeminiModel = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-2.5-flash";
+		opts.GeminiModel = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 		opts.ElevenLabsApiKey = Environment.GetEnvironmentVariable("ELEVENLABS_API_KEY") ?? string.Empty;
 		opts.ElevenLabsVoiceId = Environment.GetEnvironmentVariable("ELEVENLABS_VOICE_ID") ?? "21m00Tcm4TlvDq8ikWAM";
 	})
@@ -75,5 +76,8 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<CosmosTranslationStore>();
 builder.Services.AddScoped<ICurrentUserService, StubCurrentUserService>();
 
+
+builder.Services.AddHttpClient<GeminiTranslationClient>().AddStandardResilienceHandler();
+builder.Services.AddHttpClient<ElevenLabsAudioClient>().AddStandardResilienceHandler();
 
 builder.Build().Run();
