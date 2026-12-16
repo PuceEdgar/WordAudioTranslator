@@ -1,14 +1,49 @@
 using Azure.Monitor.OpenTelemetry.Exporter;
+using DotNetEnv;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenTelemetry;
+using Translator.Functions.Common.Options;
+
+Env.Load();
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.ConfigureFunctionsWebApplication();
+
+builder.Services.AddOptions<StorageOptions>()
+	.Configure(opts =>
+	{
+		opts.ConnectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING") ?? string.Empty;
+		opts.AudioBlobContainerName = Environment.GetEnvironmentVariable("AUDIO_BLOB_CONTAINER_NAME") ?? "audio-files";
+		opts.TranslationQueueName = Environment.GetEnvironmentVariable("TRANSLATION_QUEUE_NAME") ?? "translation-jobs";
+	})
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+
+builder.Services.AddOptions<CosmosOptions>()
+	.Configure(opts =>
+	{
+		opts.ConnectionString = Environment.GetEnvironmentVariable("COSMOS_DB_CONNECTION_STRING") ?? string.Empty;
+		opts.DatabaseName = Environment.GetEnvironmentVariable("COSMOS_DB_DATABASE_NAME") ?? "TranslatorDb";
+		opts.ContainerName = Environment.GetEnvironmentVariable("COSMOS_DB_CONTAINER_NAME") ?? "Translations";
+	})
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+
+builder.Services.AddOptions<ExternalApiOptions>()
+	.Configure(opts =>
+	{
+		opts.GeminiApiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? string.Empty;
+		opts.GeminiModel = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-2.5-flash";
+		opts.ElevenLabsApiKey = Environment.GetEnvironmentVariable("ELEVENLABS_API_KEY") ?? string.Empty;
+		opts.ElevenLabsVoiceId = Environment.GetEnvironmentVariable("ELEVENLABS_VOICE_ID") ?? "21m00Tcm4TlvDq8ikWAM";
+	})
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
 {
@@ -16,5 +51,6 @@ if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHT
 		.UseFunctionsWorkerDefaults()
 		.UseAzureMonitorExporter();
 }
+
 
 builder.Build().Run();
