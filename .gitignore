@@ -3,8 +3,15 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
-#env files
+# Local environment secrets
 .env
+local.settings.json
+
+# Local Azurite emulator files
+__azurite_db*__.json
+__blobstorage__/
+__queuestorage__/
+azurite/
 
 # User-specific files
 *.rsuser
