@@ -1,12 +1,19 @@
 using Azure.Monitor.OpenTelemetry.Exporter;
+using Azure.Storage.Queues;
 using DotNetEnv;
+using Microsoft.Azure.Cosmos;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using OpenTelemetry;
+using System.Text.Json;
+using Translator.Functions.Common;
+using Translator.Functions.Common.Auth;
 using Translator.Functions.Common.Options;
+using Translator.Functions.Common.Persistance;
 
 Env.Load();
 
@@ -51,6 +58,25 @@ if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHT
 		.UseFunctionsWorkerDefaults()
 		.UseAzureMonitorExporter();
 }
+
+builder.Services.AddSingleton(sp =>
+{
+	var comsosOptions = sp.GetRequiredService<IOptions<CosmosOptions>>().Value;
+	var clientOptions = new CosmosClientOptions
+	{
+		UseSystemTextJsonSerializerWithOptions = JsonDefaults.Options
+	};
+	return new CosmosClient(comsosOptions.ConnectionString, clientOptions);
+});
+
+builder.Services.AddSingleton(sp =>
+{
+	var storageOptions = sp.GetRequiredService<IOptions<StorageOptions>>().Value;
+	return new QueueServiceClient(storageOptions.ConnectionString);
+});
+
+builder.Services.AddSingleton<CosmosTranslationStore>();
+builder.Services.AddScoped<ICurrentUserService, StubCurrentUserService>();
 
 
 builder.Build().Run();
