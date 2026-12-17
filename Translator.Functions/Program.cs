@@ -13,12 +13,15 @@ using Translator.Functions.Common.Auth;
 using Translator.Functions.Common.ExternalApis;
 using Translator.Functions.Common.Options;
 using Translator.Functions.Common.Persistance;
+using Translator.Functions.Common.Exceptions;
 
 Env.Load();
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.ConfigureFunctionsWebApplication();
+
+builder.UseMiddleware<GlobalExceptionMiddleware>();
 
 builder.Services.AddOptions<StorageOptions>()
 	.Configure(opts =>
@@ -92,5 +95,7 @@ builder.Services.AddSingleton(sp =>
 });
 
 builder.Services.AddSingleton<AudioBlobStorage>();
+
+
 
 builder.Build().Run();
