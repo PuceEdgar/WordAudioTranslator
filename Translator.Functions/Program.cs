@@ -80,7 +80,7 @@ builder.Services.AddSingleton(sp =>
 	});
 });
 
-builder.Services.AddSingleton<CosmosTranslationStore>();
+builder.Services.AddSingleton<ITranslationStore, CosmosTranslationStore>();
 builder.Services.AddScoped<ICurrentUserService, StubCurrentUserService>();
 
 
@@ -94,7 +94,7 @@ builder.Services.AddSingleton(sp =>
 	return new BlobServiceClient(storageOptions.ConnectionString);
 });
 
-builder.Services.AddSingleton<AudioBlobStorage>();
+builder.Services.AddSingleton<IAudioStorage, AudioBlobStorage>();
 
 
 

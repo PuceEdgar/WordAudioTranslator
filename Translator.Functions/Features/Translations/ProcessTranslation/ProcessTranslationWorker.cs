@@ -10,17 +10,17 @@ namespace Translator.Functions.Features.Translations.ProcessTranslation
 {
 	public sealed class ProcessTranslationWorker
 	{
-		CosmosTranslationStore _cosmosStore;
+		ITranslationStore _cosmosStore;
 		GeminiTranslationClient _geminiClient;
 		ElevenLabsAudioClient _elevenLabsClient;
-		AudioBlobStorage _audioBlobStorage;
+		IAudioStorage _audioBlobStorage;
 		ILogger<ProcessTranslationWorker> _logger;
 
 		public ProcessTranslationWorker(
-			CosmosTranslationStore cosmosStore,
+			ITranslationStore cosmosStore,
 			GeminiTranslationClient geminiClient,
 			ElevenLabsAudioClient elevenLabsClient,
-			AudioBlobStorage audioBlobStorage,
+			IAudioStorage audioBlobStorage,
 			ILogger<ProcessTranslationWorker> logger)
 		{
 			_cosmosStore = cosmosStore;

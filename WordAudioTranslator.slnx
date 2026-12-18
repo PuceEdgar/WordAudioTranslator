@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Translator.Functions.Tests/Translator.Functions.Tests.csproj" Id="f360f7e8-8f10-45c9-85bd-5df1ce919c4c" />
   <Project Path="Translator.Functions/Translator.Functions.csproj" />
 </Solution>

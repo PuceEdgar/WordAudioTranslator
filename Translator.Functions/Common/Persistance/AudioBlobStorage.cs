@@ -6,7 +6,7 @@ using Translator.Functions.Common.Options;
 
 namespace Translator.Functions.Common.Persistance
 {
-	public sealed class AudioBlobStorage
+	public sealed class AudioBlobStorage : IAudioStorage
 	{
 		BlobServiceClient _blobServiceClient;
 		IOptions<StorageOptions> _storageOptions;

@@ -6,7 +6,7 @@ using Translator.Functions.Features.Translations.Domain;
 
 namespace Translator.Functions.Common.Persistance
 {
-	public sealed class CosmosTranslationStore
+	public sealed class CosmosTranslationStore : ITranslationStore
 	{
 		private readonly Container _container;
 
@@ -55,5 +55,6 @@ namespace Translator.Functions.Common.Persistance
 
 			return results;
 		}
+
 	}
 }

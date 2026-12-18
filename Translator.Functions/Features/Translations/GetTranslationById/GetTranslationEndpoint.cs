@@ -1,9 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Translator.Functions.Common.Auth;
 using Translator.Functions.Common.Persistance;
 using Translator.Functions.Features.Translations.Domain;
@@ -22,11 +19,11 @@ namespace Translator.Functions.Features.Translations.GetTranslationById
 
 	public sealed class GetTranslationEndpoint
 	{
-		CosmosTranslationStore _cosmosStore;
-		AudioBlobStorage _audioBlobStorage;
+		ITranslationStore _cosmosStore;
+		IAudioStorage _audioBlobStorage;
 		ICurrentUserService _currentUserService;
 
-		public GetTranslationEndpoint(CosmosTranslationStore cosmosStore, AudioBlobStorage audioBlobStorage, ICurrentUserService currentUserService)
+		public GetTranslationEndpoint(ITranslationStore cosmosStore, IAudioStorage audioBlobStorage, ICurrentUserService currentUserService)
 		{
 			_cosmosStore = cosmosStore;
 			_audioBlobStorage = audioBlobStorage;

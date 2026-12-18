@@ -4,9 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 using Translator.Functions.Common;
 using Translator.Functions.Common.Auth;
@@ -19,14 +16,14 @@ namespace Translator.Functions.Features.Translations.CreateTranslation
 {
 	public sealed class CreateTranslationEndpoint
 	{
-		CosmosTranslationStore _cosmosStore;
+		ITranslationStore _cosmosStore;
 		QueueServiceClient _queueServiceClient;
 		ICurrentUserService _currentUserService;
 		IOptions<StorageOptions> _storageOptions;
 		ILogger<CreateTranslationEndpoint> _logger;
 
 		public CreateTranslationEndpoint(
-			CosmosTranslationStore cosmosStore,
+			ITranslationStore cosmosStore,
 			QueueServiceClient queueServiceClient,
 			ICurrentUserService currentUserService,
 			IOptions<StorageOptions> storageOptions,

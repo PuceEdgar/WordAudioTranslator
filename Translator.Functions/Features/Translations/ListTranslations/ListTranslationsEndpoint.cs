@@ -1,9 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Translator.Functions.Common.Auth;
 using Translator.Functions.Common.Persistance;
 using Translator.Functions.Features.Translations.Domain;
@@ -21,11 +18,11 @@ namespace Translator.Functions.Features.Translations.ListTranslations
 
 	public sealed class ListTranslationsEndpoint
 	{
-		CosmosTranslationStore _cosmosStore;
-		AudioBlobStorage _audioBlobStorage;
+		ITranslationStore _cosmosStore;
+		IAudioStorage _audioBlobStorage;
 		ICurrentUserService _currentUserService;
 
-		public ListTranslationsEndpoint(CosmosTranslationStore cosmosStore, AudioBlobStorage audioBlobStorage, ICurrentUserService currentUserService)
+		public ListTranslationsEndpoint(ITranslationStore cosmosStore, IAudioStorage audioBlobStorage, ICurrentUserService currentUserService)
 		{
 			_cosmosStore = cosmosStore;
 			_audioBlobStorage = audioBlobStorage;
