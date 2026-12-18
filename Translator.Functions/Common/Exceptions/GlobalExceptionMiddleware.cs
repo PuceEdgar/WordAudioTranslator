@@ -41,11 +41,23 @@ namespace Translator.Functions.Common.Exceptions
 					throw;
 				}
 
+				var (statusCode, title, detail) = ex switch
+				{
+					UnauthorizedAccessException => (
+						HttpStatusCode.Unauthorized,
+						"Unauthorized",
+						"Valid authentication credentials are required to access this resource."),
+					_ => (
+						HttpStatusCode.InternalServerError,
+						"An unexpected error occurred.",
+						"Please try again later or reference the trace ID.")
+				};
+
 				var problem = new ProblemDetails
 				{
-					Status = (int)HttpStatusCode.InternalServerError,
-					Title = "An unexpected error occurred.",
-					Detail = "Please try again later or reference the trace ID.",
+					Status = (int)statusCode,
+					Title = title,
+					Detail = detail,
 					Instance = httpRequestData.Url.AbsolutePath
 				};
 

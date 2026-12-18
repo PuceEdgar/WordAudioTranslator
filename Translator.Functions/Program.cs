@@ -14,6 +14,8 @@ using Translator.Functions.Common.ExternalApis;
 using Translator.Functions.Common.Options;
 using Translator.Functions.Common.Persistance;
 using Translator.Functions.Common.Exceptions;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 Env.Load();
 
@@ -22,6 +24,7 @@ var builder = FunctionsApplication.CreateBuilder(args);
 builder.ConfigureFunctionsWebApplication();
 
 builder.UseMiddleware<GlobalExceptionMiddleware>();
+builder.UseMiddleware<JwtAuthenticationMiddleware>();
 
 builder.Services.AddOptions<StorageOptions>()
 	.Configure(opts =>
@@ -54,6 +57,15 @@ builder.Services.AddOptions<ExternalApiOptions>()
 	.ValidateDataAnnotations()
 	.ValidateOnStart();
 
+builder.Services.AddOptions<AuthOptions>()
+	.Configure(opts =>
+	{
+		opts.Authority = Environment.GetEnvironmentVariable("AUTH_AUTHORITY") ?? string.Empty;
+		opts.Audience = Environment.GetEnvironmentVariable("AUTH_AUDIENCE") ?? string.Empty;
+	})
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
 {
 	builder.Services.AddOpenTelemetry()
@@ -81,8 +93,6 @@ builder.Services.AddSingleton(sp =>
 });
 
 builder.Services.AddSingleton<ITranslationStore, CosmosTranslationStore>();
-builder.Services.AddScoped<ICurrentUserService, StubCurrentUserService>();
-
 
 builder.Services.AddHttpClient<GeminiTranslationClient>().AddStandardResilienceHandler();
 builder.Services.AddHttpClient<ElevenLabsAudioClient>().AddStandardResilienceHandler();
@@ -96,6 +106,30 @@ builder.Services.AddSingleton(sp =>
 
 builder.Services.AddSingleton<IAudioStorage, AudioBlobStorage>();
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, JwtCurrentUserService>();
 
+var authAuthority = Environment.GetEnvironmentVariable("AUTH_AUTHORITY") ?? string.Empty;
+var authAudience = Environment.GetEnvironmentVariable("AUTH_AUDIENCE") ?? string.Empty;
+
+var cleanAudience = authAudience.Replace("api://", string.Empty, StringComparison.OrdinalIgnoreCase);
+
+builder.Services
+	.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+	.AddJwtBearer(options =>
+	{
+		options.Authority = authAuthority;
+		options.MapInboundClaims = false;
+		options.TokenValidationParameters = new TokenValidationParameters
+		{
+			ValidateIssuer = true,
+			ValidateAudience = true,
+			ValidAudiences = [cleanAudience, $"api://{cleanAudience}"],
+			ValidateLifetime = true,
+			ValidateIssuerSigningKey = true
+		};
+	});
+
+builder.Services.AddAuthorization();
 
 builder.Build().Run();

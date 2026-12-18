@@ -1,4 +1,5 @@
 ﻿using Azure.Storage.Queues;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
@@ -14,6 +15,7 @@ using Translator.Functions.Features.Translations.ProcessTranslation;
 
 namespace Translator.Functions.Features.Translations.CreateTranslation
 {
+	[Authorize]
 	public sealed class CreateTranslationEndpoint
 	{
 		ITranslationStore _cosmosStore;

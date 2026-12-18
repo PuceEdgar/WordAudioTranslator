@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Translator.Functions.Common.Auth;
@@ -7,6 +8,7 @@ using Translator.Functions.Features.Translations.Domain;
 
 namespace Translator.Functions.Features.Translations.GetTranslationById
 {
+	[Authorize]
 	public sealed record GetTranslationResponse(
 	string Id,
 	string SourceWord,

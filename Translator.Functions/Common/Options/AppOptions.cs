@@ -49,4 +49,15 @@ namespace Translator.Functions.Common.Options
 		[Required]
 		public string ElevenLabsVoiceId { get; set; } = "cgSgspJ2msm6clMCkdW9";
 	}
+
+	public sealed class AuthOptions
+	{
+		public const string SectionName = "Auth";
+
+		[Required]
+		public string Authority { get; set; } = string.Empty;
+
+		[Required]
+		public string Audience { get; set; } = string.Empty;
+	}
 }
